@@ -78,6 +78,20 @@ fun Any?.toIotaKJS(visited: IdentityHashMap<Any?, Any?>? = null): Iota? = when (
     else -> null
 }
 
+fun toHexDirKJSStrict(src: Any?): HexDir {
+    if (src is HexDir) return src
+    return "$src".let { raw ->
+        when (raw.trim().lowercase()) {
+            "e", "east" -> HexDir.EAST
+            "w", "west" -> HexDir.WEST
+            "ne", "north_east" -> HexDir.NORTH_EAST
+            "nw", "north_west" -> HexDir.NORTH_WEST
+            "se", "south_east" -> HexDir.SOUTH_EAST
+            "sw", "south_west" -> HexDir.SOUTH_WEST
+            else -> null
+        }
+    } ?: throw IllegalArgumentException("Unsupported value as HexDir: $src")
+}
 
 fun String.toHexPattern(): HexPattern? {
     lowercase().let {
