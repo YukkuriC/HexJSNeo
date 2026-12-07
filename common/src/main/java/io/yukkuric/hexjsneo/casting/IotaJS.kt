@@ -14,9 +14,10 @@ import com.google.common.base.Supplier
 import dev.latvian.mods.kubejs.typings.Info
 import dev.latvian.mods.rhino.util.HideFromJS
 import io.yukkuric.hexjsneo.ext.*
+import net.minecraft.ChatFormatting
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.*
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
@@ -75,7 +76,25 @@ class IotaJS(val data: CompoundTag, private val typeJSRaw: Type) : Iota(typeJSRa
 
     override fun isTruthy(env: CastingEnvironment?) = typeJS.handlerTruthy(this, env)
     override fun toleratesOther(other: Iota) = typeJS.handlerTolerate(this, other)
-    override fun display() = typeJS.handlerDisplay(this)
+    override fun display(): Component {
+        try {
+            return typeJS.handlerDisplay(this)
+        } catch (e: Throwable) {
+            val trace = e.stackTraceToString()
+            return Component.literal("[${e.javaClass.simpleName}: ${e.message}]").withStyle(ChatFormatting.DARK_RED)
+                .withStyle(
+                    Style.EMPTY
+                        .withClickEvent(ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, trace))
+                        .withHoverEvent(
+                            HoverEvent(
+                                HoverEvent.Action.SHOW_TEXT,
+                                Component.translatable("chat.copy.click")
+                            )
+                        )
+                )
+        }
+    }
+
     override fun hashCode() = typeJS.handlerHashCode(this)
     override fun size() = typeJS.handlerSize(this)
     override fun depth() = typeJS.handlerDepth(this)
